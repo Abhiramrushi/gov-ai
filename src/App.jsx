@@ -166,7 +166,26 @@ function AppContent() {
       />
 
       <main className="workspace-main">
-        {error && <div className="error-banner">{error}</div>}
+        {error && (
+          <div className={`error-banner ${error.includes("API not reachable") ? "critical" : ""}`}>
+            {error.includes("API not reachable") ? (
+              <div className="api-error-card">
+                <h3>Connection Error</h3>
+                <p>{error}</p>
+                <div className="troubleshoot-steps">
+                  <strong>Troubleshooting:</strong>
+                  <ul>
+                    <li>If local: Run <code>npm run dev:api</code></li>
+                    <li>If production: Check Vercel logs and <code>VITE_API_URL</code> environment variable</li>
+                  </ul>
+                  <button onClick={() => window.location.reload()} className="retry-btn">Retry Connection</button>
+                </div>
+              </div>
+            ) : (
+              error
+            )}
+          </div>
+        )}
 
         {isBooting ? (
           <section className="dashboard-view empty-card">

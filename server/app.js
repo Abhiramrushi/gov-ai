@@ -245,10 +245,16 @@ app.post("/api/uploads", upload.single("document"), async (req, res) => {
   }
 });
 
+// Production health check
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString(), environment: process.env.NODE_ENV || "development" });
+});
+
 export default app;
 
-if (process.argv[1] && process.argv[1].endsWith("app.js")) {
+if (process.argv[1] && (process.argv[1].endsWith("app.js") || process.argv[1].endsWith("server\\app.js"))) {
   app.listen(port, () => {
     console.log(`NyayaFlow API running on http://localhost:${port}`);
+    console.log(`Health check: http://localhost:${port}/api/health`);
   });
 }

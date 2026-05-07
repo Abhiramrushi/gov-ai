@@ -1,18 +1,25 @@
-const API_BASE = "/api";
+// Use VITE_ prefix for Vite environment variables
+// Falls back to /api for seamless Vercel integration
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
 async function request(path, options = {}) {
+  const url = `${API_BASE}${path}`;
+  const method = options.method || "GET";
   let response;
 
   try {
-    response = await fetch(`${API_BASE}${path}`, options);
-  } catch (_error) {
-    throw new Error("API not reachable. Start the backend with `npm run start:api` and refresh the page.");
+    response = await fetch(url, options);
+  } catch (error) {
+    console.error(`[API Error] Network failure on ${method} ${url}:`, error);
+    throw new Error("API not reachable. Ensure the backend is running and the API URL is correct.");
   }
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
+    console.error(`[API Error] ${method} ${url} failed (${response.status}):`, payload);
     throw new Error(payload.message || `Request failed (${response.status})`);
   }
+
   return response.json();
 }
 
